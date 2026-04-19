@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>單字學習 App</title>
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial;
+    text-align: center;
+    background: #f0f8ff;
+}
+
+/* 上方資訊 */
+.header {
+    padding: 10px;
+    font-size: 18px;
+    background: #ffffff;
+    position: sticky;
+    top: 0;
+}
+
+/* 題目 */
+.word {
+    font-size: 32px;
+    margin: 20px;
+}
+
+/* 輸入框 */
+input {
+    font-size: 24px;
+    padding: 12px;
+    width: 80%;
+    max-width: 350px;
+    text-align: center;
+}
+
+/* 按鈕 */
+button {
+    padding: 14px 22px;
+    margin: 8px;
+    font-size: 18px;
+    border-radius: 10px;
+}
+
+/* 鍵盤 */
+.keyboard {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 10px;
+}
+
+/* 大按鍵 */
+.key {
+    width: 70px;
+    height: 70px;
+    margin: 6px;
+    font-size: 26px;
+    background: #ffffff;
+    border: 2px solid #ccc;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+/* 結果 */
+.result {
+    font-size: 20px;
+    height: 30px;
+    margin-top: 10px;
+}
+</style>
+</head>
+
+<body>
+
+<div class="header">
+⏱ <span id="timer">0</span> 秒　
+🏆 <span id="score">0</span>
+<button onclick="restart()">重新開始</button>
+</div>
+
+<div class="word" id="question" onclick="speak()">點我聽發音 🔊</div>
+
+<input id="answer" placeholder="可語音 / 點字 / 打字">
+
+<br>
+<button onclick="submitAnswer()">送出</button>
+<button onclick="clearAnswer()">清除</button>
+
+<div class="keyboard" id="keyboard"></div>
+
+<div class="result" id="result"></div>
+
+<script>
+const vocab = [
+    { en: "understood", zh: "了解/懂/明白" },
+    { en: "just now", zh: "剛剛" },
+    { en: "gave", zh: "給" },
+    { en: "heard", zh: "聽到" },
+    { en: "a toothache", zh: "牙痛" },
+    { en: "a mechanic", zh: "機械工" },
+    { en: "a wig", zh: "假髮" },
+    { en: "to beat", zh: "打敗" },
+    { en: "beat", zh: "打敗(過去式)" },
+    { en: "became", zh: "變成" },
+    { en: "to begin", zh: "開始" },
+    { en: "began", zh: "開始(過去式)" },
+    { en: "to bend", zh: "彎曲" },
+    { en: "bent", zh: "彎曲(過去式)" },
+    { en: "bit", zh: "咬" },
+    { en: "to blow", zh: "吹" },
+    { en: "blew", zh: "吹(過去式)" },
+    { en: "to break", zh: "打破" },
+    { en: "broke", zh: "打破(過去式)" },
+    { en: "brought", zh: "帶來" },
+    { en: "to build", zh: "建造" }
+];
+
+let index = 0;
+let score = 0;
+let time = 0;
+
+// 計時器
+setInterval(() => {
+    time++;
+    document.getElementById("timer").innerText = time;
+}, 1000);
+
+// 顯示題目
+function showQuestion() {
+    if (index >= vocab.length) {
+        alert(`完成！時間:${time} 秒 分數:${score}`);
+        return;
+    }
+
+    document.getElementById("question").innerText = vocab[index].zh;
+    document.getElementById("answer").value = "";
+    document.getElementById("result").innerText = "";
+}
+
+// 發音（點題目）
+function speak() {
+    const text = vocab[index].en;
+    const utter = new SpeechSynthesisUtterance(text);
+    utter.lang = "en-US";
+    speechSynthesis.speak(utter);
+}
+
+// 送出答案
+function submitAnswer() {
+    let input = document.getElementById("answer").value.trim().toLowerCase();
+    let correct = vocab[index].en.toLowerCase();
+
+    if (input === correct) {
+        score += 10;
+        document.getElementById("result").innerText = "✅ 正確";
+    } else {
+        score -= 2;
+        document.getElementById("result").innerText = "❌ 正確：" + correct;
+    }
+
+    document.getElementById("score").innerText = score;
+    index++;
+
+    setTimeout(showQuestion, 800);
+}
+
+// 清除
+function clearAnswer() {
+    document.getElementById("answer").value = "";
+}
+
+// 重新開始
+function restart() {
+    index = 0;
+    score = 0;
+    time = 0;
+    vocab.sort(() => Math.random() - 0.5);
+    document.getElementById("score").innerText = score;
+    document.getElementById("timer").innerText = time;
+    showQuestion();
+}
+
+// 建立大鍵盤
+const letters = "abcdefghijklmnopqrstuvwxyz ";
+const keyboard = document.getElementById("keyboard");
+
+letters.split("").forEach(l => {
+    const btn = document.createElement("div");
+    btn.className = "key";
+    btn.innerText = l === " " ? "␣" : l;
+    btn.onclick = () => {
+        document.getElementById("answer").value += l;
+    };
+    keyboard.appendChild(btn);
+});
+
+// Enter送出
+document.getElementById("answer").addEventListener("keypress", e => {
+    if (e.key === "Enter") submitAnswer();
+});
+
+showQuestion();
+</script>
+
+</body>
+</html>
